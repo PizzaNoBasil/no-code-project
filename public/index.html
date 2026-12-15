@@ -40,23 +40,37 @@
 </div>
 
 <div class="shell" id="shell" hidden>
-<aside>
-  <div><div class="brand"><div class="brandmark"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="#leaf"/></svg></div>FoodCheck<span style="font-size:13px;color:#c2d9a8;letter-spacing:0">AI</span></div><div class="tagline">Состав без загадок</div></div>
+<header class="topbar">
+  <div class="brand"><div class="brandmark"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="#leaf"/></svg></div><span>FoodCheck</span></div>
   <nav class="nav" aria-label="Разделы">
-    <button class="active" data-page="check"><svg fill="none" stroke="currentColor"><use href="#scan"/></svg>Проверка</button>
-    <button data-page="history"><svg fill="none" stroke="currentColor"><use href="#history"/></svg>История</button>
-    <button data-page="analytics"><svg fill="none" stroke="currentColor"><use href="#chart"/></svg>Моя статистика</button>
-    <button data-page="team" id="teamNav" hidden><svg fill="none" stroke="currentColor"><use href="#team"/></svg>Панель команды</button>
+    <button class="active" data-page="check"><svg fill="none" stroke="currentColor"><use href="#scan"/></svg><span>Проверка</span></button>
+    <button data-page="history"><svg fill="none" stroke="currentColor"><use href="#history"/></svg><span>История</span></button>
+    <button data-page="analytics"><svg fill="none" stroke="currentColor"><use href="#chart"/></svg><span>Статистика</span></button>
+    <button data-page="team" id="teamNav" hidden><svg fill="none" stroke="currentColor"><use href="#team"/></svg><span>Команда</span></button>
   </nav>
-  <div class="asidefoot"><b id="userEmail"></b><span id="userRole"></span><button id="logout" class="btn secondary" style="margin-top:12px;width:100%;min-height:36px;padding:7px">Выйти</button><div style="margin-top:12px">Версия 0.5</div></div>
-</aside>
+  <div class="usertools">
+    <span class="pill"><span class="dot"></span><span id="roleBadge">Пользователь</span></span>
+    <span class="usermail"><b id="userEmail"></b><span id="userRole"></span></span>
+    <button id="logout" class="btn secondary small" type="button">Выйти</button>
+  </div>
+</header>
 <main class="main">
-  <div class="top"><span class="eyebrow">Питание / проверка состава</span><span class="pill"><span class="dot"></span><span id="roleBadge">Пользователь</span></span></div>
-
-  <!-- ПРОВЕРКА -->
+    <!-- ПРОВЕРКА -->
   <section id="page-check">
-    <div class="hero"><div><div class="eyebrow" style="margin-bottom:9px">Покупайте осознанно</div><h1>Что внутри продукта?</h1><p>Проверьте этикетку, найдите ингредиенты, которые хотите исключить, и сохраните результат.</p></div>
-      <svg class="hero-art" viewBox="0 0 150 138" fill="none" stroke="currentColor" stroke-width="2"><rect x="37" y="17" width="79" height="106" rx="13" transform="rotate(8 76 70)" fill="#f5f9e9"/><path d="M61 35h34M56 48h43M54 61h27M52 74h43M50 87h30" stroke-linecap="round"/><circle cx="106" cy="94" r="25" fill="#deebc9"/><path d="m95 94 8 8 14-17" stroke-width="3" stroke-linecap="round"/><path d="M15 36V17h19m94 0h10v19M15 101v19h19" stroke-linecap="round"/></svg></div>
+    <div class="hero" data-enter>
+      <div class="hero-copy">
+        <span class="eyebrow">Питание · проверка состава</span>
+        <h1>Что на самом деле внутри продукта?</h1>
+        <p>Сфотографируйте этикетку или вставьте состав. Найдём сахар, молочное, консерванты и всё, что вы исключили, а непонятные добавки объясним простыми словами.</p>
+        <div class="hero-actions"><button id="heroCta" class="btn" type="button">Проверить этикетку</button></div>
+      </div>
+      <div class="hero-label" aria-hidden="true">
+        <div class="lbl-name">Йогурт клубничный</div>
+        <p class="lbl-text">Состав: молоко, <mark class="hl bad">сахар</mark>, клубника, <mark class="hl warn">загуститель Е407</mark>, закваска. Может содержать следы сои.</p>
+        <div class="lbl-verdict"><i></i>Не подходит: сахар, №2 в составе</div>
+        <div class="lbl-kbzhu"><span><b>95</b>ккал</span><span><b>3,5</b>белки</span><span><b>2,5</b>жиры</span><span><b>14,6</b>углеводы</span></div>
+      </div>
+    </div>
     <div class="steps"><span class="step on"><i>1</i> Состав</span><span class="stepsep"></span><span class="step" id="step2"><i>2</i> Результат</span><span class="stepsep"></span><span class="step" id="step3"><i>3</i> Сохранение</span></div>
     <div class="layout">
       <div>
@@ -111,13 +125,15 @@
         </div>
       </div>
       <div>
-        <div class="card"><div class="heading"><div><h2>Мои ограничения</h2><p class="muted">Выберите, что искать в составе.</p></div><div class="miniicon"><svg fill="none" stroke="currentColor"><use href="#leaf"/></svg></div></div>
+        <div class="card" id="rulesCard"><div class="heading"><div><h2>Мои ограничения</h2><p class="muted" id="rulesSub">Выберите, что искать в составе.</p></div><button id="rulesToggle" class="btn secondary small" type="button" aria-expanded="true" aria-controls="rulesBody">Свернуть</button></div>
+          <div id="rulesBody">
           <div class="fieldtitle" style="margin-bottom:8px">Готовые наборы</div>
           <div class="examples" id="templates"></div>
           <div id="ruleList" style="margin-top:8px"></div>
           <div class="field"><label for="customTerm">Свои слова</label><div class="row"><input id="customTerm" type="text" maxlength="40" placeholder="Например, лук" style="flex:1;min-width:120px"><button id="addCustom" class="btn secondary" type="button">Добавить</button></div></div>
           <div id="customList" class="examples"></div>
           <p class="notice">Ограничения задаёте вы сами; наборы — лишь примеры, их можно изменить. Мы не определяем рацион при заболеваниях и не заменяем консультацию врача. Выбор сохраняется в вашем аккаунте.</p>
+          </div>
         </div>
         <div class="card"><h3>Как это работает</h3>
           <div class="resultitem"><span class="miniicon">1</span><div><b>Добавьте этикетку</b><small>Фото этикетки или текст состава.</small></div></div>

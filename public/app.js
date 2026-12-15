@@ -198,7 +198,7 @@ function renderRuleSummary() {
   el.append(document.createTextNode(names.length ? 'Ищем: ' + names.join(', ') + '. ' : 'Ограничения не выбраны — проверять нечего. '));
   const b = node('button', 'linkbtn', 'Изменить');
   b.type = 'button';
-  b.onclick = () => $('ruleList').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  b.onclick = () => { setRulesCollapsed(false, true); $('rulesCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   el.append(b);
 }
 
@@ -933,6 +933,26 @@ function exportEvents() {
 
 /* ───────────── Старт ───────────── */
 
+const prefs = {
+  get(k) { try { return localStorage.getItem('fc_' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('fc_' + k, v); } catch { /* хранилище недоступно */ } },
+};
+
+// Сворачиваемые «Мои ограничения»: выбор запоминается в браузере.
+function initPrefs() {
+  const saved = prefs.get('rules');
+  setRulesCollapsed(saved === null ? window.matchMedia('(max-width: 1000px)').matches : saved === '1', false);
+  $('rulesToggle').onclick = () => setRulesCollapsed($('rulesCard').classList.contains('collapsed') ? false : true, true);
+}
+
+function setRulesCollapsed(collapsed, remember) {
+  $('rulesCard').classList.toggle('collapsed', collapsed);
+  $('rulesToggle').textContent = collapsed ? 'Изменить' : 'Свернуть';
+  $('rulesToggle').setAttribute('aria-expanded', String(!collapsed));
+  $('rulesSub').textContent = collapsed ? 'Список скрыт: он применяется к каждой проверке.' : 'Выберите, что искать в составе.';
+  if (remember) prefs.set('rules', collapsed ? '1' : '0');
+}
+
 function bind() {
   $('authForm').onsubmit = onAuthSubmit;
   $('loginTab').onclick = () => setAuthMode(false);
@@ -941,6 +961,8 @@ function bind() {
   document.querySelectorAll('[data-page]').forEach((b) => (b.onclick = () => go(b.dataset.page)));
   document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
   for (const k of NUM) $(k).addEventListener('input', () => $(k).classList.remove('missing'));
+  initPrefs();
+  $('heroCta').onclick = () => $('inputcard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   $('photoTab').onclick = () => setTab(true);
   $('textTab').onclick = () => setTab(false);
   setTab(true);
