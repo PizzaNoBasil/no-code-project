@@ -105,12 +105,32 @@ export function extractNutrition(text) {
     carbs: find(new RegExp('углевод\\S{0,3}' + gap + VALUE, 'u')),
     sugars: find(new RegExp('сахар\\S{0,3}' + gap + VALUE, 'u')),
   };
+  // Таблица «по столбцам»: заголовки «Белки Жиры Углеводы» идут подряд, а значения — следующей строкой в том же порядке
+  // (построчный поиск выше в этом случае ошибся бы и взял число после «углеводы» как углеводы — поэтому столбцы проверяем первыми).
+  {
+    const col = new RegExp('бел(?:ки|ок|ка)[^\\d\\n]{0,10}жир(?:ы|ов|а)?[^\\d\\n]{0,10}углевод\\S{0,3}[^\\d]{0,25}' + VALUE + '[^\\d]{1,8}' + VALUE + '[^\\d]{1,8}' + VALUE, 'u').exec(seg);
+    if (col) { n.protein = toNum(col[1]); n.fat = toNum(col[2]); n.carbs = toNum(col[3]); }
+  }
   // проверка здравого смысла — те же границы, что в форме и в БД
   if (n.kcal !== null && (n.kcal < 0 || n.kcal > 1000)) n.kcal = null;
   for (const k of ['protein', 'fat', 'carbs', 'sugars']) if (n[k] !== null && (n[k] < 0 || n[k] > 100)) n[k] = null;
   if ((n.protein ?? 0) + (n.fat ?? 0) + (n.carbs ?? 0) > 100.5) { n.protein = n.fat = n.carbs = null; }
   if (n.sugars !== null && n.carbs !== null && n.sugars > n.carbs) n.sugars = null;
   return { ...n, count: Object.values(n).filter((v) => v !== null).length };
+}
+
+const NUTRI_LABELS = { kcal: 'ккал', protein: 'белки', fat: 'жиры', carbs: 'углеводы', sugars: 'сахара' };
+
+/**
+ * Что нашлось в таблице пищевой ценности и чего не хватает — для понятной подсказки пользователю.
+ * kind: 'all' (все пять значений), 'partial' (часть), 'none' (ничего).
+ * @param {{kcal:number|null, protein:number|null, fat:number|null, carbs:number|null, sugars:number|null}|null|undefined} n
+ */
+export function describeNutrition(n) {
+  const found = [], missing = [];
+  for (const k of Object.keys(NUTRI_LABELS)) ((n && n[k] !== null && n[k] !== undefined) ? found : missing).push(k);
+  const kind = !found.length ? 'none' : !missing.length ? 'all' : 'partial';
+  return { kind, found, missing, labels: NUTRI_LABELS };
 }
 
 /** true, если в тексте достаточно букв, чтобы считать распознавание осмысленным. */

@@ -65,7 +65,7 @@
           <div id="editBanner" class="banner" hidden><span>Вы редактируете сохранённую проверку.</span><button id="cancelEdit" class="btn ghost" type="button">Отменить</button></div>
           <div class="tabbar" role="group" aria-label="Способ ввода"><button id="photoTab" class="active" type="button">Фото этикетки</button><button id="textTab" type="button">Ввод текста</button></div>
           <div id="photoPanel">
-            <label class="upload"><svg fill="none" stroke="currentColor" stroke-linejoin="round"><use href="#camera"/></svg><b>Загрузить фотографию</b><small>JPG, PNG, WEBP · до 10 МБ</small><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
+            <label class="upload"><svg fill="none" stroke="currentColor" stroke-linejoin="round"><use href="#camera"/></svg><b>Загрузить фотографию</b><small>JPG, PNG, WEBP · до 10 МБ · можно перетащить файл или вставить из буфера (Ctrl+V)</small><input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>
             <img id="preview" class="preview" alt="Загруженная этикетка" hidden>
             <div id="ocrStatus" class="ocrstatus" role="status" aria-live="polite" hidden>
               <div class="barlabel"><span id="ocrStage"></span><b id="ocrPercent"></b></div>
@@ -91,12 +91,15 @@
           <div class="examples"><button class="chip" data-example="yogurt" type="button">Йогурт</button><button class="chip" data-example="oats" type="button">Овсянка</button><button class="chip" data-example="bar" type="button">Батончик</button></div>
           <div class="row" style="margin-top:15px"><label class="row muted"><input id="isTest" type="checkbox" style="accent-color:var(--green)"> Учебная проверка (считается отдельно от фактических)</label></div>
           <div id="formError" class="error" role="alert" hidden></div>
+          <p id="ruleSummary" class="rulesummary"></p>
           <button id="analyze" class="btn full" style="margin-top:16px" type="button"><svg class="icon" fill="none" stroke="currentColor"><use href="#scan"/></svg><span id="analyzeLabel">Проверить состав</span></button>
         </div>
 
         <div id="resultcard" class="card" hidden>
           <div class="heading"><div><div class="eyebrow">Результат проверки</div><h2 id="resultName" style="margin-top:5px"></h2></div><span id="resultType" class="badge neutral"></span></div>
           <div id="resultStatus" class="status"></div>
+          <div class="actionbar"><button id="save" class="btn" type="button">Сохранить результат</button><button id="newCheck" class="btn secondary" type="button">Новая проверка</button></div>
+          <div id="saveMessage" aria-live="polite" class="notice saved" hidden><span id="saveText"></span><button id="toHistory" class="btn secondary" type="button" hidden>Открыть в истории</button></div>
           <div id="resultItems"></div>
           <div class="missed"><label for="missedTerm" class="fieldtitle">Не нашли что-то из состава?</label><div class="row"><input id="missedTerm" type="text" maxlength="60" placeholder="Например, сироп агавы" style="flex:1;min-width:150px"><button id="missedBtn" class="btn secondary" type="button">Сообщить</button></div></div>
           <div class="section-title fieldtitle" id="nutritionTitle"></div>
@@ -105,8 +108,6 @@
           <div class="notice">Совпадения проверяются по ограниченному словарю. Их отсутствие не доказывает безопасность продукта. Это не медицинская рекомендация.</div>
           <div class="row vote" style="margin-top:14px"><span class="muted">Результат полезен?</span><button id="voteUp" class="btn secondary" type="button" aria-pressed="false">👍 Да</button><button id="voteDown" class="btn secondary" type="button" aria-pressed="false">👎 Нет</button></div>
           <div id="feedbackMessage" class="notice" aria-live="polite" hidden></div>
-          <div class="row" style="margin-top:16px"><button id="save" class="btn" type="button">Сохранить результат</button><button id="newCheck" class="btn secondary" type="button">Новая проверка</button></div>
-          <div id="saveMessage" aria-live="polite" class="notice" hidden></div>
         </div>
       </div>
       <div>

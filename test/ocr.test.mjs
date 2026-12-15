@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { editRatio, cleanOcrText, extractComposition, extractNutrition, looksLikeText } from '../public/ocr.js';
+import { editRatio, cleanOcrText, extractComposition, extractNutrition, describeNutrition, looksLikeText } from '../public/ocr.js';
 
 test('editRatio: одинаковые, пустые, разные, регистр и пробелы не считаются', () => {
   assert.equal(editRatio('Молоко, сахар', 'молоко,  сахар'), 0);
@@ -176,6 +176,28 @@ test('extractNutrition: значения, не проходящие провер
 test('extractNutrition: без таблицы ничего не придумывает; «жиры» в составе не считаются', () => {
   assert.equal(extractNutrition('Состав: молоко, растительные жиры, сахар 5%.').count, 0);
   assert.equal(extractNutrition('').count, 0);
+});
+
+/* ── Индивидуальный проект (И-А): полнота КБЖУ с фото ── */
+
+test('extractNutrition: таблица по столбцам (заголовки подряд, значения строкой ниже)', () => {
+  const r = extractNutrition('Пищевая ценность на 100 г\nБелки Жиры Углеводы\n3,5 2,5 14,6\nв том числе сахара 12 г Энергетическая ценность 95 ккал');
+  assert.deepEqual(r, { kcal: 95, protein: 3.5, fat: 2.5, carbs: 14.6, sugars: 12, count: 5 });
+});
+
+test('extractNutrition: построчная таблица не ломается столбцовым разбором', () => {
+  const r = extractNutrition('Пищевая ценность: белки 3,5 г жиры 2,5 г углеводы 14,6 г');
+  assert.deepEqual([r.protein, r.fat, r.carbs], [3.5, 2.5, 14.6]);
+});
+
+test('describeNutrition: все / часть / ничего', () => {
+  assert.equal(describeNutrition({ kcal: 1, protein: 0, fat: 0, carbs: 5, sugars: 5 }).kind, 'all');
+  const p = describeNutrition({ kcal: null, protein: null, fat: null, carbs: 12, sugars: 9 });
+  assert.equal(p.kind, 'partial');
+  assert.deepEqual(p.missing, ['kcal', 'protein', 'fat']);
+  assert.deepEqual(p.found, ['carbs', 'sugars']);
+  assert.equal(describeNutrition(null).kind, 'none');
+  assert.equal(describeNutrition(extractNutrition('Состав: молоко, сахар')).kind, 'none');
 });
 
 /* ── Облачное распознавание: проверка ответа сервера ── */

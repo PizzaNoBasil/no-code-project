@@ -66,4 +66,13 @@ label.row.muted input{margin-top:3px;flex:none}
 .ocrstatus{background:#f1f5ee;border-radius:10px;padding:10px 12px;margin-top:10px}
 .ocrstatus.fail{background:#fcece6;color:#982e24}
 #ocrHint.low{color:var(--amber);font-weight:650;background:var(--amberbg);padding:8px 10px;border-radius:9px}
+/* Индивидуальный проект: понятный путь «фото → результат → сохранить» и полнота КБЖУ */
+.actionbar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}
+.notice.saved{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+.notice.saved .btn{min-height:36px;padding:7px 14px}
+.rulesummary{margin:14px 0 0;color:var(--muted);font-size:14px}
+.nutrition input.missing{border-color:var(--amber);background:var(--amberbg)}
+@keyframes nudge{0%,100%{box-shadow:0 0 0 0 rgba(34,102,75,.0)}50%{box-shadow:0 0 0 6px rgba(34,102,75,.35)}}
+#analyze.nudge{animation:nudge 1.1s ease-in-out 3}
+@media(prefers-reduced-motion:reduce){#analyze.nudge{animation:none;outline:3px solid rgba(34,102,75,.5)}}
 #cloudOcr:not(.secondary){background:var(--green);color:#fff}

@@ -1,7 +1,7 @@
 import * as api from './api.js';
 import { RULES, TEMPLATES, analyze } from './analyzer.js';
 import { validateCheckInput, ValidationError } from './validate.js';
-import { recognize, cancelOcr, editRatio, looksLikeText, sanitizeCloudResult, prepareForCloud } from './ocr.js';
+import { recognize, cancelOcr, editRatio, looksLikeText, describeNutrition, sanitizeCloudResult, prepareForCloud } from './ocr.js';
 
 const $ = (id) => document.getElementById(id);
 const NUM = ['kcal', 'protein', 'fat', 'carbs', 'sugars'];
@@ -191,7 +191,19 @@ function persistSettings() {
   }, 500);
 }
 
+function renderRuleSummary() {
+  const names = [...st.selected.map((k) => RULES[k]?.label).filter(Boolean), ...st.custom];
+  const el = $('ruleSummary');
+  el.replaceChildren();
+  el.append(document.createTextNode(names.length ? 'Ищем: ' + names.join(', ') + '. ' : 'Ограничения не выбраны — проверять нечего. '));
+  const b = node('button', 'linkbtn', 'Изменить');
+  b.type = 'button';
+  b.onclick = () => $('ruleList').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.append(b);
+}
+
 function renderRestrictions() {
+  renderRuleSummary();
   const list = $('ruleList');
   list.replaceChildren();
   for (const [key, rule] of Object.entries(RULES)) {
@@ -201,6 +213,7 @@ function renderRestrictions() {
     cb.checked = st.selected.includes(key);
     cb.onchange = () => {
       st.selected = cb.checked ? [...st.selected, key] : st.selected.filter((k) => k !== key);
+      renderRuleSummary();
       persistSettings();
     };
     const span = node('span');
@@ -266,6 +279,7 @@ function clearPhoto() {
   $('cloudOcr').hidden = true;
   $('ocrHint').hidden = true;
   $('nutriHint').hidden = true;
+  clearMissingMarks();
   ocrFilled.clear();
 }
 
@@ -299,21 +313,42 @@ function showCloudButton(emphasize) {
 
 const NUTRI_SHORT = { kcal: 'ккал', protein: 'белки', fat: 'жиры', carbs: 'углеводы', sugars: 'сахара' };
 
-// КБЖУ, найденные в таблице пищевой ценности на фото, подставляем в пустые поля (введённое пользователем не трогаем).
-const ocrFilled = new Map(); // поле → значение, подставленное распознаванием (повторное распознавание может его заменить, введённое руками не трогает)
+function clearMissingMarks() { for (const k of NUM) $(k).classList.remove('missing'); }
+
+// КБЖУ с фото: найденное подставляем в пустые поля (введённое пользователем не трогаем), а о том, что найдено и чего не хватает,
+// говорим всегда — раньше при пустом результате блок оставался свёрнутым, и пользователь думал, что таблицы нет совсем.
+const ocrFilled = new Map(); // поле → значение, подставленное распознаванием (чтобы повторное распознавание могло его заменить, а введённое руками не трогало)
 function releaseOcrNutrition() { for (const [k, v] of ocrFilled) if ($(k).value === v) $(k).value = ''; ocrFilled.clear(); }
 
 function fillNutrition(n) {
-  if (!n || !n.count) return 0;
+  clearMissingMarks();
+  const d = describeNutrition(n);
   const filled = [];
-  for (const k of NUM) {
-    if (n[k] !== null && n[k] !== undefined && $(k).value === '') { $(k).value = String(n[k]); ocrFilled.set(k, String(n[k])); filled.push(NUTRI_SHORT[k] + ' ' + String(n[k]).replace('.', ',')); }
+  for (const k of d.found) {
+    if ($(k).value === '') { $(k).value = String(n[k]); ocrFilled.set(k, String(n[k])); filled.push(NUTRI_SHORT[k] + ' ' + String(n[k]).replace('.', ',')); }
   }
-  if (!filled.length) return 0;
+  const hint = $('nutriHint');
   $('nutritionDetails').open = true;
-  $('nutriHint').textContent = 'КБЖУ распознаны с фото (на 100 г или 100 мл): ' + filled.join(', ') + '. Сверьте с этикеткой и исправьте при необходимости; размер порции по умолчанию 100 г.';
-  $('nutriHint').hidden = false;
+  if (d.kind === 'none') {
+    hint.textContent = 'Таблицу пищевой ценности на фото не нашли. Впишите КБЖУ с этикетки вручную или переснимите так, чтобы таблица попала в кадр (это необязательно).';
+  } else {
+    const miss = d.missing.filter((k) => $(k).value === '');
+    for (const k of miss) $(k).classList.add('missing');
+    hint.textContent = 'КБЖУ с фото (на 100 г или 100 мл): ' + (filled.length ? filled.join(', ') : 'уже введено вами') + '.'
+      + (miss.length ? ' Не нашли: ' + miss.map((k) => NUTRI_SHORT[k]).join(', ') + ' — впишите с этикетки (поля подсвечены).' : ' Сверьте с этикеткой.')
+      + ' Размер порции по умолчанию 100 г.';
+  }
+  hint.hidden = false;
   return filled.length;
+}
+
+// Следующий шаг после распознавания: к первому пустому обязательному полю (название), иначе — к кнопке проверки.
+function guideNext() {
+  const target = $('name').value.trim() ? $('analyze') : $('name');
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  target.focus({ preventScroll: true });
+  $('analyze').classList.add('nudge');
+  setTimeout(() => $('analyze').classList.remove('nudge'), 4000);
 }
 
 async function runOcr(file) {
@@ -347,7 +382,8 @@ async function runOcr(file) {
     $('ocrHint').hidden = false;
     $('ocrStatus').hidden = true;
     showCloudButton(low);
-    toast(r.text.length > 4000 ? 'Текст длиннее 4000 символов и был обрезан. Проверьте его.' : nFilled ? 'Текст и КБЖУ распознаны. Проверьте их перед проверкой.' : 'Текст распознан. Проверьте его перед проверкой.');
+    toast(r.text.length > 4000 ? 'Текст длиннее 4000 символов и был обрезан. Проверьте его.' : nFilled ? 'Текст и КБЖУ распознаны. Проверьте их, введите название и нажмите «Проверить состав».' : 'Текст распознан. Проверьте его, введите название и нажмите «Проверить состав».');
+    guideNext();
   } catch (e) {
     if (id !== ocrSeq || e.message === 'cancelled') return;
     ocrFail(errText(e) + ' Введите состав вручную.');
@@ -392,6 +428,7 @@ async function onCloudOcr() {
     $('ocrHint').hidden = false;
     $('ocrStatus').hidden = true;
     toast(nFilled ? 'Текст и КБЖУ распознаны в облаке. Проверьте их.' : 'Текст распознан в облаке. Проверьте его.');
+    guideNext();
   } catch (e) {
     if (id !== ocrSeq) return;
     ocrFail(errText(e));
@@ -615,7 +652,8 @@ function renderResult() {
   $('save').disabled = c.saved;
   $('save').textContent = c.saved ? 'Сохранено ✓' : 'Сохранить результат';
   $('saveMessage').hidden = !c.saved;
-  $('saveMessage').textContent = c.saved ? 'Результат сохранён в вашей истории.' : '';
+  $('saveText').textContent = c.saved ? 'Результат сохранён в вашей истории.' : '';
+  $('toHistory').hidden = !c.saved;
   $('voteUp').setAttribute('aria-pressed', String(st.votes.has('helpful')));
   $('voteDown').setAttribute('aria-pressed', String(st.votes.has('not_helpful')));
   $('feedbackMessage').hidden = true;
@@ -647,7 +685,8 @@ async function onSave() {
   } catch (e) {
     $('save').disabled = false;
     $('saveMessage').hidden = false;
-    $('saveMessage').textContent = 'Не удалось сохранить данные: ' + errText(e) + ' Повторите попытку.';
+    $('toHistory').hidden = true;
+    $('saveText').textContent = 'Не удалось сохранить данные: ' + errText(e) + ' Повторите попытку.';
   }
 }
 
@@ -901,10 +940,30 @@ function bind() {
   $('logout').onclick = logout;
   document.querySelectorAll('[data-page]').forEach((b) => (b.onclick = () => go(b.dataset.page)));
   document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
+  for (const k of NUM) $(k).addEventListener('input', () => $(k).classList.remove('missing'));
   $('photoTab').onclick = () => setTab(true);
   $('textTab').onclick = () => setTab(false);
   setTab(true);
   $('photo').onchange = onPhoto;
+  $('toHistory').onclick = () => go('history');
+  // Фото из буфера (Ctrl+V) и перетаскиванием на страницу — раньше файл, брошенный мимо поля, открывался в отдельной вкладке.
+  const takeFile = (f) => {
+    if (!f || !f.type.startsWith('image/') || $('page-check').hidden) return false;
+    setTab(true);
+    const dt = new DataTransfer(); dt.items.add(f); $('photo').files = dt.files;
+    onPhoto();
+    return true;
+  };
+  document.addEventListener('paste', (e) => {
+    const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith('image/'));
+    if (f && takeFile(f)) e.preventDefault();
+  });
+  window.addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+  window.addEventListener('drop', (e) => {
+    if (![...(e.dataTransfer?.types || [])].includes('Files')) return;
+    e.preventDefault();
+    takeFile(e.dataTransfer.files[0]);
+  });
   $('ocrRetry').onclick = () => { if (photoFile) runOcr(photoFile); };
   $('cloudOcr').onclick = onCloudOcr;
   $('privacyCloud').hidden = !api.cloudOcrEnabled;
