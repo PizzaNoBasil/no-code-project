@@ -1,6 +1,8 @@
 import * as api from './api.js';
 import { RULES, TEMPLATES, analyze } from './analyzer.js';
 import { validateCheckInput, ValidationError } from './validate.js';
+import { findAdditives } from './additives.js';
+import { extractDates, labelLanguageHint, nameVsComposition } from './extras.js';
 import { recognize, cancelOcr, editRatio, looksLikeText, describeNutrition, sanitizeCloudResult, prepareForCloud } from './ocr.js';
 
 const $ = (id) => document.getElementById(id);
@@ -198,7 +200,7 @@ function renderRuleSummary() {
   el.append(document.createTextNode(names.length ? 'Ищем: ' + names.join(', ') + '. ' : 'Ограничения не выбраны — проверять нечего. '));
   const b = node('button', 'linkbtn', 'Изменить');
   b.type = 'button';
-  b.onclick = () => $('ruleList').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  b.onclick = () => { setRulesCollapsed(false, true); $('rulesCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   el.append(b);
 }
 
@@ -279,8 +281,27 @@ function clearPhoto() {
   $('cloudOcr').hidden = true;
   $('ocrHint').hidden = true;
   $('nutriHint').hidden = true;
+  clearHints();
   clearMissingMarks();
   ocrFilled.clear();
+}
+
+function clearHints() { $('langHint').hidden = true; $('dateHint').hidden = true; }
+
+// Подсказки по тексту этикетки: язык и срок годности. Ничего не меняют в проверке: только помогают заметить важное.
+function showHints(text, datesText = text) {
+  clearHints();
+  const lang = labelLanguageHint(text);
+  if (lang) { $('langHint').textContent = lang.message; $('langHint').hidden = false; }
+  const d = extractDates(datesText);
+  if (d) {
+    const parts = [];
+    if (d.expiresOn) parts.push(d.bestBefore ? `годен до ${d.expiresOn}` : `по дате изготовления и сроку годен примерно до ${d.expiresOn}`);
+    else if (d.shelfLife) parts.push(`срок годности ${d.shelfLife}`);
+    if (d.madeOn && !d.bestBefore) parts.push(`изготовлено ${d.madeOn}`);
+    $('dateHint').textContent = 'Нашли на фото: ' + parts.join(', ') + (d.expired ? '. Срок, похоже, истёк: проверьте на упаковке.' : '. Сверьте с упаковкой.');
+    $('dateHint').hidden = false;
+  }
 }
 
 function ocrUi({ stage, percent }) {
@@ -382,6 +403,7 @@ async function runOcr(file) {
     $('ocrHint').hidden = false;
     $('ocrStatus').hidden = true;
     showCloudButton(low);
+    showHints(r.fullText || r.text);
     toast(r.text.length > 4000 ? 'Текст длиннее 4000 символов и был обрезан. Проверьте его.' : nFilled ? 'Текст и КБЖУ распознаны. Проверьте их, введите название и нажмите «Проверить состав».' : 'Текст распознан. Проверьте его, введите название и нажмите «Проверить состав».');
     guideNext();
   } catch (e) {
@@ -427,6 +449,7 @@ async function onCloudOcr() {
     $('ocrHint').classList.toggle('low', low);
     $('ocrHint').hidden = false;
     $('ocrStatus').hidden = true;
+    showHints(r.text, r.dates || '');
     toast(nFilled ? 'Текст и КБЖУ распознаны в облаке. Проверьте их.' : 'Текст распознан в облаке. Проверьте его.');
     guideNext();
   } catch (e) {
@@ -648,6 +671,7 @@ function renderResult() {
     grid.append(m);
   }
   $('resultComposition').textContent = c.composition;
+  renderExtras(c);
 
   $('save').disabled = c.saved;
   $('save').textContent = c.saved ? 'Сохранено ✓' : 'Сохранить результат';
@@ -657,6 +681,36 @@ function renderResult() {
   $('voteUp').setAttribute('aria-pressed', String(st.votes.has('helpful')));
   $('voteDown').setAttribute('aria-pressed', String(st.votes.has('not_helpful')));
   $('feedbackMessage').hidden = true;
+}
+
+function renderExtras(c) {
+  const chk = nameVsComposition(c.name, c.composition);
+  const nc = $('nameCheck');
+  nc.hidden = !chk;
+  if (chk) nc.textContent = chk.mismatch ? chk.mismatch + ' Это подсказка, а не вывод: проверьте этикетку.' : `Больше всего в составе: «${chk.first}» (первый ингредиент указывают тот, которого по массе больше всего).`;
+  nc.classList.toggle('warnnote', Boolean(chk && chk.mismatch));
+
+  const { known, unknown } = findAdditives(c.composition);
+  const box = $('additivesBox'), list = $('additivesList');
+  list.replaceChildren();
+  box.hidden = !(known.length || unknown.length);
+  if (box.hidden) return;
+  $('additivesSummary').textContent = `Добавки в составе: ${known.length + unknown.length}. Что это такое`;
+  for (const a of known) {
+    const row = node('div', 'addrow');
+    const code = node('code', '', a.code);
+    const info = node('div', 'grow');
+    info.append(node('b', '', a.name), node('small', '', a.role + (a.position ? ` · №${a.position} в составе` : '')));
+    row.append(code, info);
+    if (a.note) row.append(node('small', '', a.note));
+    list.append(row);
+  }
+  for (const u of unknown) {
+    const row = node('div', 'addrow');
+    row.append(node('code', '', u.code), node('div', 'grow unk', 'Нет в нашем справочнике: проверьте добавку отдельно.'));
+    list.append(row);
+  }
+  list.append(node('p', 'muted', 'Справка о назначении добавок, а не оценка безопасности и не медицинская рекомендация.'));
 }
 
 async function loadFeedbackState(checkId) {
@@ -933,6 +987,35 @@ function exportEvents() {
 
 /* ───────────── Старт ───────────── */
 
+const prefs = {
+  get(k) { try { return localStorage.getItem('fc_' + k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem('fc_' + k, v); } catch { /* хранилище недоступно */ } },
+};
+
+// Крупный текст и сворачиваемые «Мои ограничения»: запоминаются в браузере.
+function initPrefs() {
+  const big = prefs.get('big') === '1';
+  document.documentElement.classList.toggle('big', big);
+  $('bigText').setAttribute('aria-pressed', String(big));
+  $('bigText').onclick = () => {
+    const on = !document.documentElement.classList.contains('big');
+    document.documentElement.classList.toggle('big', on);
+    $('bigText').setAttribute('aria-pressed', String(on));
+    prefs.set('big', on ? '1' : '0');
+  };
+  const saved = prefs.get('rules');
+  setRulesCollapsed(saved === null ? window.matchMedia('(max-width: 1000px)').matches : saved === '1', false);
+  $('rulesToggle').onclick = () => setRulesCollapsed($('rulesCard').classList.contains('collapsed') ? false : true, true);
+}
+
+function setRulesCollapsed(collapsed, remember) {
+  $('rulesCard').classList.toggle('collapsed', collapsed);
+  $('rulesToggle').textContent = collapsed ? 'Изменить' : 'Свернуть';
+  $('rulesToggle').setAttribute('aria-expanded', String(!collapsed));
+  $('rulesSub').textContent = collapsed ? 'Список скрыт: он применяется к каждой проверке.' : 'Выберите, что искать в составе.';
+  if (remember) prefs.set('rules', collapsed ? '1' : '0');
+}
+
 function bind() {
   $('authForm').onsubmit = onAuthSubmit;
   $('loginTab').onclick = () => setAuthMode(false);
@@ -941,6 +1024,8 @@ function bind() {
   document.querySelectorAll('[data-page]').forEach((b) => (b.onclick = () => go(b.dataset.page)));
   document.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => go(b.dataset.go)));
   for (const k of NUM) $(k).addEventListener('input', () => $(k).classList.remove('missing'));
+  initPrefs();
+  $('heroCta').onclick = () => $('inputcard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   $('photoTab').onclick = () => setTab(true);
   $('textTab').onclick = () => setTab(false);
   setTab(true);
