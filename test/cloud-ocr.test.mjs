@@ -29,10 +29,10 @@ test('buildAnthropicRequest: промпт, инструмент и модель 
 });
 
 test('parseAnthropicResponse: достаёт и очищает результат', () => {
-  const resp = { content: [{ type: 'text', text: 'ок' }, { type: 'tool_use', name: 'record_label', input: { composition: 'молоко, сахар', traces: 'Может содержать следы сои', kcal: 95, protein: '3', fat: null, carbs: 14.6, sugars: 12, readable: 'good' } }] };
+  const resp = { content: [{ type: 'text', text: 'ок' }, { type: 'tool_use', name: 'record_label', input: { composition: 'молоко, сахар', traces: 'Может содержать следы сои', dates: 'Годен до 07.02.2027', kcal: 95, protein: '3', fat: null, carbs: 14.6, sugars: 12, readable: 'good' } }] };
   const r = parseAnthropicResponse(resp);
   assert.equal(r.ok, true);
-  assert.deepEqual(r.result, { composition: 'молоко, сахар', traces: 'Может содержать следы сои', kcal: 95, protein: null, fat: null, carbs: 14.6, sugars: 12, readable: 'good' });
+  assert.deepEqual(r.result, { composition: 'молоко, сахар', traces: 'Может содержать следы сои', dates: 'Годен до 07.02.2027', kcal: 95, protein: null, fat: null, carbs: 14.6, sugars: 12, readable: 'good' });
 });
 
 test('parseAnthropicResponse: без вызова инструмента или с мусором — отказ, неизвестный readable становится partial', () => {

@@ -226,3 +226,13 @@ test('sanitizeCloudResult: значения вне границ и несогл�
   assert.equal(sanitizeCloudResult(null), null);
   assert.equal(sanitizeCloudResult({ composition: 'молоко, сахар', kcal: '95' }).nutrition.kcal, null);
 });
+
+test('extractComposition: казахский дубль состава («Құрамы:») отрезается', () => {
+  const t = 'RU Состав: масло подсолнечное, вода, сахар, яичный желток, соль. Пищевая ценность 100 г: жиры 67 г. KZ Майонез Құрамы: күнбағыс майы, су, қант';
+  const r = extractComposition(t);
+  assert.ok(!r.includes('күнбағыс') && r.includes('сахар'), r);
+});
+
+test('sanitizeCloudResult: возвращает фразу о сроке годности', () => {
+  assert.equal(sanitizeCloudResult({ composition: 'молоко, сахар', dates: ' Годен до   07.02.2027 ', readable: 'good' }).dates, 'Годен до 07.02.2027');
+});
