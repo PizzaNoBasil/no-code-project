@@ -1,0 +1,47 @@
+{
+  "11.jpg": {
+    "composition": "очищенная вода, краситель сахарный колер IV, регуляторы кислотности (ортофосфорная кислота, цитрат натрия), подсластители (цикламат натрия, ацесульфам калия, сукралоза, сахаринат натрия), натуральный ароматизатор, кофеин (менее 150 мг/л)",
+    "kcal": null,
+    "protein": 0,
+    "fat": 0,
+    "carbs": 0.1,
+    "sugars": null,
+    "readable": "partial"
+  },
+  "12.jpg": {
+    "composition": "",
+    "kcal": null,
+    "protein": null,
+    "fat": null,
+    "carbs": null,
+    "sugars": null,
+    "readable": "good"
+  },
+  "13.jpg": {
+    "composition": "пюре ткемали (алыча) красное, зелень укропа свежая, соль, чеснок свежий, специи менее 2%",
+    "kcal": 64,
+    "protein": null,
+    "fat": null,
+    "carbs": 16,
+    "sugars": null,
+    "readable": "partial"
+  },
+  "14.jpg": {
+    "composition": "масло подсолнечное, вода, сахар, яичный желток, соль, уксус, эфирное масло горчичное, краситель бета-каротин",
+    "kcal": 610,
+    "protein": 0.4,
+    "fat": 67,
+    "carbs": 2.3,
+    "sugars": null,
+    "readable": "good"
+  },
+  "15.jpg": {
+    "composition": "молоко нормализованное",
+    "kcal": 45,
+    "protein": 3.1,
+    "fat": 1.5,
+    "carbs": 4.8,
+    "sugars": null,
+    "readable": "good"
+  }
+}
