@@ -504,7 +504,12 @@ async function onAnalyze() {
   if (st.busy) return;
   setErr($('formError'), '');
   let input;
-  try { input = collectInput(); } catch (e) { return setErr($('formError'), errText(e)); }
+  try { input = collectInput(); } catch (e) {
+    // Куда смотреть при ошибке: ограничения могут быть свёрнуты, а пустое название легко не заметить.
+    if (e.field === 'selected') { setRulesCollapsed(false, true); $('rulesCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('Выберите хотя бы одно ограничение (или добавьте своё слово): без них проверять нечего.'); }
+    else if (e.field === 'name' || e.field === 'composition') { $(e.field).scrollIntoView({ behavior: 'smooth', block: 'center' }); $(e.field).focus({ preventScroll: true }); }
+    return setErr($('formError'), errText(e));
+  }
 
   if (st.editingId) return doUpdate(input);
 
