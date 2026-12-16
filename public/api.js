@@ -106,3 +106,13 @@ export const ocr = {
     return data;
   },
 };
+
+// Журнал выгрузок в Google Таблицы. Фильтр по user_id обязателен: администратор по RLS видит записи всех.
+export const exportLog = {
+  add: (row) => guard(sb.from('export_log').insert(row)),
+  list: (userId) => guard(sb.from('export_log').select('at, status, total, added, updated, unchanged, duration_ms, error, spreadsheet_id').eq('user_id', userId).order('at', { ascending: false }).limit(10)),
+  async spreadsheetId(userId) {
+    const d = await guard(sb.from('export_log').select('spreadsheet_id').eq('user_id', userId).not('spreadsheet_id', 'is', null).order('at', { ascending: false }).limit(1));
+    return d[0]?.spreadsheet_id || null;
+  },
+};

@@ -6,3 +6,7 @@ export const SUPABASE_ANON_KEY = 'sb_publishable_VZrBach5T_pdb2h4oHh3hA_pCYXCwdA
 // Облачное распознавание («Распознать точнее»): включайте только после развёртывания функции cloud-ocr (docs/CLOUD_OCR.md).
 // При включении фото по явной кнопке уходит на сервер распознавания; обновите текст про приватность в README.
 export const CLOUD_OCR_ENABLED = true;
+
+// Выгрузка в Google Таблицы: OAuth Client ID (тип «Web application») из Google Cloud Console.
+// Это публичный идентификатор, не секрет; client secret сюда не нужен. Пусто — кнопка выгрузки скрыта.
+export const GOOGLE_CLIENT_ID = '826504117687-nksp1ru0mii26k6e145ripace05qa22t.apps.googleusercontent.com';

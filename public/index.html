@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' data: https://*.supabase.co https://cdn.jsdelivr.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://accounts.google.com/gsi/client 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; img-src 'self' blob: data:; connect-src 'self' data: https://*.supabase.co https://cdn.jsdelivr.net https://sheets.googleapis.com https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'">
 <title>FoodCheck — проверка состава</title>
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#f3efe5">
@@ -52,6 +52,7 @@
       <div id="authInfo" class="notice" role="status" hidden></div>
       <button id="authSubmit" class="btn full" type="submit" style="margin-top:14px">Войти</button>
     </form>
+    <p class="muted privacylink"><a href="privacy.html">Политика конфиденциальности</a></p>
   </div>
 </div>
 
@@ -172,6 +173,12 @@
   <section id="page-history" hidden>
     <div class="pagehead"><div class="eyebrow">Личный кабинет</div><h1>История проверок</h1><p class="muted">Результаты, сохранённые в вашем аккаунте.</p></div>
     <div class="card"><div class="heading"><h2>Мои продукты</h2><button class="btn secondary" data-go="check" type="button">Новая проверка</button></div><div id="historyError" class="error" role="alert" hidden></div><div id="historyList"></div></div>
+    <div id="sheetsBox" class="card sheetsbox" hidden>
+      <div class="row spread"><div><h2>Google Таблицы</h2><p class="muted">Все сохранённые проверки — в таблицу на вашем Google Диске. Повторная выгрузка не создаёт дублей.</p></div><button id="sheetsExport" class="btn secondary" type="button">Выгрузить в Google Таблицы</button></div>
+      <div id="sheetsStatus" class="notice" role="status" aria-live="polite" hidden></div>
+      <details id="sheetsJournal"><summary>Журнал выгрузок</summary><div id="sheetsLog"></div></details>
+      <p class="muted sheetsnote">Названия и составы отправятся в Google под выбранным вами аккаунтом. Приложение видит только файлы, которые создало само. <a href="privacy.html">Политика конфиденциальности</a></p>
+    </div>
   </section>
 
   <!-- МОЯ СТАТИСТИКА -->
@@ -197,7 +204,7 @@
     <div class="card"><div class="heading"><h2>Журнал событий</h2><button class="btn secondary" id="export" type="button">Выгрузить JSON</button></div><div class="tablewrap"><table><thead><tr><th>Время</th><th>Событие</th><th>Пользователь</th><th>ID проверки</th><th>Тип данных</th></tr></thead><tbody id="eventRows"></tbody></table></div><p class="muted" style="margin-top:10px">Показаны последние 100 событий выбранного типа данных.</p></div>
   </section>
 
-  <footer class="footer">FoodCheck AI · информация о составе не заменяет проверку этикетки и консультацию специалиста.</footer>
+  <footer class="footer">FoodCheck AI · информация о составе не заменяет проверку этикетки и консультацию специалиста. <a href="privacy.html">Политика конфиденциальности</a></footer>
 </main>
 </div>
 

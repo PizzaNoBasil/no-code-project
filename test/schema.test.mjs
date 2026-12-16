@@ -245,3 +245,15 @@ test('лимит облачного распознавания: пользова
   await rejects(q(alice, 'select public.take_cloud_ocr_quota($1, 100)', [alice]), /permission denied/);
   await rejects(q(null, 'select public.take_cloud_ocr_quota($1, 100)', [alice]), /permission denied/);
 });
+
+test('журнал выгрузок: пишет и читает только свои записи, изменить и удалить нельзя', async () => {
+  await q(alice, "insert into public.export_log (status, total, added, spreadsheet_id) values ('ok', 2, 2, 'abcdefghij1234567890')");
+  await q(bob, "insert into public.export_log (status, error) values ('error', 'Окно Google закрыто')");
+  assert.deepEqual((await q(alice, 'select status, user_id from public.export_log')).rows, [{ status: 'ok', user_id: alice }]);
+  assert.equal((await q(admin, 'select * from public.export_log')).rows.length, 2);
+  await rejects(q(alice, "update public.export_log set added = 100"), /permission denied/);
+  await rejects(q(alice, 'delete from public.export_log'), /permission denied/);
+  await rejects(q(alice, "insert into public.export_log (status, user_id) values ('ok', $1)", [bob]), /permission denied/);
+  await rejects(q(alice, "insert into public.export_log (status, at) values ('ok', now())"), /permission denied/);
+  await rejects(q(null, 'select * from public.export_log'), /permission denied/);
+});

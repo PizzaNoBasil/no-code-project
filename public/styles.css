@@ -396,3 +396,21 @@ h1,h2,.metric strong,.lbl-kbzhu b,.status b{font-variant-numeric:tabular-nums}
 
 /* пустое состояние с иллюстрацией */
 .empty::before{content:'';display:block;width:92px;height:92px;margin:0 auto 12px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M14 20h36l-4 36H18Z%22 fill=%22%23F7B6C8%22 stroke=%22%2312261D%22 stroke-width=%222.4%22 stroke-linejoin=%22round%22/%3E%3Crect x=%2211%22 y=%2213%22 width=%2242%22 height=%229%22 rx=%224%22 fill=%22%23fff%22 stroke=%22%2312261D%22 stroke-width=%222.4%22/%3E%3Ccircle cx=%2232%22 cy=%2238%22 r=%228%22 fill=%22%23fff%22 stroke=%22%2312261D%22 stroke-width=%222.2%22/%3E%3Cpath d=%22M28 38l3 3 6-7%22 fill=%22none%22 stroke=%22%231D5C41%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(3px 4px 0 #10231b22)}
+
+/* Выгрузка в Google Таблицы (перенесена из командного проекта) */
+.sheetsbox .row>div{flex:1;min-width:220px}
+.sheetsbox .row p{margin-top:4px}
+.sheetsbox .notice{margin-top:12px}
+.sheetsbox .notice.fail{background:#fcece6;color:#982e24}
+.sheetsbox details{margin-top:12px}
+.sheetsnote{font-size:12px;margin-top:10px}
+.sheetsbox a,.privacylink a,.footer a,.doc a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.logrow{display:flex;gap:9px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.logrow small{overflow-wrap:anywhere;min-width:0}
+.privacylink{margin-top:14px;font-size:13px;text-align:center}
+.doc{max-width:760px;margin:0 auto;padding:24px 16px}
+.doc h2{margin:24px 0 8px}
+.doc p,.doc ul{margin-top:10px}
+.doc li{margin:5px 0}
+.doc a{overflow-wrap:anywhere}
+.doc h1{font-size:clamp(20px,6vw,34px);margin:16px 0 10px;overflow-wrap:break-word}
