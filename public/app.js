@@ -372,6 +372,7 @@ async function runOcr(file) {
       if (id !== ocrSeq) return;
       if (!ok) { $('ocrStatus').hidden = true; return; }
     }
+    staleResult();
     box.value = r.text.slice(0, 4000);
     st.ocr = { text: box.value, ms: r.ms };
     const low = r.confidence < 65;
@@ -418,6 +419,7 @@ async function onCloudOcr() {
     }
     releaseOcrNutrition();
     const nFilled = fillNutrition(r.nutrition);
+    staleResult();
     box.value = r.text;
     st.ocr = { text: r.text, ms: performance.now() - t0 };
     const low = r.readable !== 'good';
@@ -427,7 +429,7 @@ async function onCloudOcr() {
     $('ocrHint').classList.toggle('low', low);
     $('ocrHint').hidden = false;
     $('ocrStatus').hidden = true;
-    toast(nFilled ? 'Текст и КБЖУ распознаны в облаке. Проверьте их.' : 'Текст распознан в облаке. Проверьте его.');
+    toast(nFilled ? 'Текст и КБЖУ распознаны в облаке. Проверьте их, введите название и нажмите «Проверить состав».' : 'Текст распознан в облаке. Проверьте его, введите название и нажмите «Проверить состав».');
     guideNext();
   } catch (e) {
     if (id !== ocrSeq) return;
@@ -582,6 +584,17 @@ function endEdit() {
   $('inputTitle').textContent = 'Проверить продукт';
   $('analyzeLabel').textContent = analyzeLabel();
   renderRestrictions();
+}
+
+// Распознавание заменило текст в форме: показанный выше результат (и кнопка «Сохранить») относился к прежнему тексту.
+// Убираем его, чтобы не было «Сохранено ✓» над новым текстом: новый результат появится после «Проверить состав».
+function staleResult() {
+  if (st.editingId || $('resultcard').hidden) return;
+  st.current = null; st.lastSig = '';
+  st.votes.clear(); st.reported.clear();
+  $('resultcard').hidden = true;
+  $('step2').classList.remove('on');
+  $('step3').classList.remove('on');
 }
 
 function resetCheckPage() {
