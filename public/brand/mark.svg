@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FoodCheck">
-<rect width="64" height="64" rx="18" fill="#CDF25A"/>
-<path d="M15 49V33a18 18 0 0 1 18-18h16v16a18 18 0 0 1-18 18Z" fill="#10231B"/>
-<path d="M25.5 33.6l5.6 5.6L41.5 26" fill="none" stroke="#CDF25A" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="foodcheck">
+<circle cx="32" cy="32" r="30" fill="#1D5C41"/>
+<path d="M17 46V34a17 17 0 0 1 17-17h13v13a17 17 0 0 1-17 17Z" fill="#F6F1E4"/>
+<path d="M26.5 34l5 5 9.5-11" fill="none" stroke="#1D5C41" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
