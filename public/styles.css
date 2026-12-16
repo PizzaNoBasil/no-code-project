@@ -275,7 +275,7 @@ h1,h2,.metric strong,.lbl-kbzhu b,.status b{font-variant-numeric:tabular-nums}
 /* вход: слева панель с описанием, справа форма */
 .authwrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;padding:0;place-items:stretch;background:var(--bg)}
 .authhero{position:relative;overflow:hidden;background:var(--deep);color:#e8f1ea;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:40px}
-.authlogo{height:44px;width:auto;position:relative;z-index:1}
+.authlogo{height:44px;width:auto;align-self:flex-start;position:relative;z-index:1}
 .authcopy{position:relative;z-index:1;max-width:30em}
 .authcopy h2{font:600 clamp(28px,3.4vw,44px)/1.08 var(--display);letter-spacing:-.045em;color:#fff;margin-bottom:16px}
 .authcopy p{color:#b9cdbf;font-size:17px;margin-bottom:24px}
@@ -283,12 +283,12 @@ h1,h2,.metric strong,.lbl-kbzhu b,.status b{font-variant-numeric:tabular-nums}
 .authcopy li{display:flex;align-items:center;gap:12px;font-weight:550;color:#e8f1ea}
 .authcopy li i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--lime);position:relative}
 .authcopy li i::after{content:'';position:absolute;left:7px;top:4px;width:6px;height:10px;border:solid var(--deep);border-width:0 2.4px 2.4px 0;transform:rotate(40deg)}
-.authblob{position:absolute;right:-120px;bottom:-140px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9f77a,#9ed63a 55%,#2b7a4b);opacity:.9;filter:blur(1px)}
+.authblob{position:absolute;right:-110px;top:-130px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9f77a,#9ed63a 55%,#2b7a4b);opacity:.9;filter:blur(1px)}
 .authcard{align-self:center;justify-self:center;width:min(440px,calc(100% - 40px));margin:24px}
 .authcard .logo{display:none}
 @media(max-width:860px){
   .authwrap{grid-template-columns:1fr}
-  .authhero{padding:26px 24px 30px;gap:18px}
+  .authhero{padding:26px 24px 30px;gap:22px;justify-content:flex-start}
   .authcopy ul,.authblob{display:none}
   .authcopy p{margin-bottom:0}
   .authcard{margin:-18px auto 28px;position:relative;z-index:2}
@@ -311,9 +311,9 @@ h1,h2,.metric strong,.lbl-kbzhu b,.status b{font-variant-numeric:tabular-nums}
 .upload svg{transition:transform .25s var(--ease)}
 
 /* «Как это работает» */
-.layout>div>.card:last-child .resultitem{align-items:center;border-top:0;padding:10px 0}
-.layout>div>.card:last-child .miniicon{width:38px;height:38px;border-radius:50%;background:var(--lime);border:1.5px solid var(--ink);color:var(--ink);font:600 15px var(--display)}
-.layout>div>.card:last-child h3{font:600 17px var(--display);letter-spacing:-.03em;margin-bottom:8px}
+.layout #howCard .resultitem{align-items:center;border:0;background:none;padding:8px 0;margin:0}.layout #howCard .resultitem:hover{transform:none}
+.layout #howCard .miniicon{width:38px;height:38px;border-radius:50%;background:var(--lime);border:1.5px solid var(--ink);color:var(--ink);font:600 15px var(--display)}
+.layout #howCard h3{font:600 17px var(--display);letter-spacing:-.03em;margin-bottom:8px}
 
 /* вердикт и ингредиенты */
 .status{position:relative;padding-left:84px;min-height:88px;display:flex;flex-direction:column;justify-content:center}
@@ -323,8 +323,6 @@ h1,h2,.metric strong,.lbl-kbzhu b,.status b{font-variant-numeric:tabular-nums}
 .resultitem{border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px;background:#fff;transition:transform .18s var(--ease),border-color .18s}
 .resultitem:first-child{border-top:1.5px solid var(--line)}
 .resultitem:hover{transform:translateY(-2px);border-color:var(--line2)}
-.layout>div>.card:last-child .resultitem{border:0;background:none;padding:8px 0;margin:0}
-.layout>div>.card:last-child .resultitem:hover{transform:none}
 #nutritionResult .metric{position:relative;overflow:hidden;padding-top:18px}
 #nutritionResult .metric::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:var(--lime)}
 #nutritionResult .metric:nth-child(2)::before{background:#2e9b5a}
@@ -351,3 +349,4 @@ h1,h2,.metric strong,.lbl-kbzhu b,.status b{font-variant-numeric:tabular-nums}
 /* пустое состояние */
 .empty{border:2px dashed var(--line2);background:#fbf9f2}
 .empty h3{font:600 18px var(--display);letter-spacing:-.03em;margin-bottom:6px}
+#nutritionResult .metric strong{font-size:clamp(18px,2vw,24px);overflow-wrap:normal;word-break:keep-all}
