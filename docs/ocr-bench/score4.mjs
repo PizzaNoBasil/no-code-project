@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { extractNutrition } from './ocr_site.mjs';
+import { extractNutrition } from '../../public/ocr.js';
 const truth = Object.fromEntries(Object.entries(JSON.parse(readFileSync('truth_verified.json'))).filter(([, v]) => v.verified !== false));
 const norm = (s) => (s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length >= 3);
 function lev(a, b) { const m = a.length, n = b.length; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }

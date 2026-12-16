@@ -2,3 +2,6 @@ node_modules/
 data/*.db
 data/*.db-*
 .DS_Store
+
+# служебные файлы Supabase CLI
+supabase/.temp/
