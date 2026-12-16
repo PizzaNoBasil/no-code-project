@@ -5,4 +5,4 @@ export const SUPABASE_URL = 'https://lmnyjxcvdficohezzlxy.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_VZrBach5T_pdb2h4oHh3hA_pCYXCwdA';
 // Облачное распознавание («Распознать точнее»): включайте только после развёртывания функции cloud-ocr (docs/CLOUD_OCR.md).
 // При включении фото по явной кнопке уходит на сервер распознавания; обновите текст про приватность в README.
-export const CLOUD_OCR_ENABLED = false;
+export const CLOUD_OCR_ENABLED = true;
