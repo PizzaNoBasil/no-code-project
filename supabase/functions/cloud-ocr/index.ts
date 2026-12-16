@@ -48,7 +48,13 @@ Deno.serve(async (req) => {
       body: JSON.stringify(buildAnthropicRequest({ image: v.image, mime: v.mime, model: MODEL })),
       signal: AbortSignal.timeout(45_000),
     });
-    if (!r.ok) { console.error('anthropic status', r.status); return json(502, { error: 'Сервис распознавания не ответил. Попробуйте ещё раз.' }, origin); }
+    if (!r.ok) {
+      // Причину пишем в журнал и в ответ (статус и тип/текст ошибки поставщика; ключ в них не попадает).
+      let detail = '';
+      try { const e = await r.json(); detail = `${e?.error?.type ?? ''}: ${String(e?.error?.message ?? '').slice(0, 180)}`; } catch { /* тело не JSON */ }
+      console.error('anthropic status', r.status, detail);
+      return json(502, { error: `Сервис распознавания вернул ошибку (HTTP ${r.status}${detail ? ', ' + detail : ''}).` }, origin);
+    }
     const parsed = parseAnthropicResponse(await r.json());
     if (!parsed.ok) return json(502, { error: 'Не удалось разобрать ответ сервиса распознавания.' }, origin);
     return json(200, parsed.result, origin);
