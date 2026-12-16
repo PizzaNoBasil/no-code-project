@@ -5,6 +5,12 @@ export const MAX_IMAGE_BYTES = 4_000_000; // размер файла после 
 export const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 export const DEFAULT_MODEL = 'claude-haiku-5-5';
 
+/** Суточный лимит распознаваний: у администратора выше, чем у обычного пользователя. */
+export function dailyLimit(role, { user = 20, admin = 100 } = {}) {
+  const n = role === 'admin' ? admin : user;
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 1;
+}
+
 export const PROMPT = `Ты читаешь фотографию этикетки пищевого продукта (русский язык) и возвращаешь данные ТОЛЬКО через инструмент record_label.
 
 Правила:

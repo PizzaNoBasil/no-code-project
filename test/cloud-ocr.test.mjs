@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateRequestBody, buildAnthropicRequest, parseAnthropicResponse, TOOL, MAX_IMAGE_BYTES, DEFAULT_MODEL } from '../supabase/functions/cloud-ocr/core.js';
+import { dailyLimit, validateRequestBody, buildAnthropicRequest, parseAnthropicResponse, TOOL, MAX_IMAGE_BYTES, DEFAULT_MODEL } from '../supabase/functions/cloud-ocr/core.js';
 
 const b64 = (n) => Buffer.alloc(n, 7).toString('base64');
 
@@ -42,4 +42,18 @@ test('parseAnthropicResponse: без вызова инструмента или 
   assert.equal(r.ok, true);
   assert.equal(r.result.composition, '');
   assert.equal(r.result.readable, 'partial');
+});
+
+test('dailyLimit: у администратора 100, у остальных 20, значения можно переопределить', () => {
+  assert.equal(dailyLimit('admin'), 100);
+  assert.equal(dailyLimit('user'), 20);
+  assert.equal(dailyLimit(undefined), 20);
+  assert.equal(dailyLimit('admin', { user: 5, admin: 50 }), 50);
+  assert.equal(dailyLimit('user', { user: 5, admin: 50 }), 5);
+});
+
+test('dailyLimit: некорректное значение даёт минимум 1, а не бесконечность или ноль', () => {
+  assert.equal(dailyLimit('user', { user: NaN }), 1);
+  assert.equal(dailyLimit('admin', { admin: 0 }), 1);
+  assert.equal(dailyLimit('admin', { admin: 99.9 }), 99);
 });

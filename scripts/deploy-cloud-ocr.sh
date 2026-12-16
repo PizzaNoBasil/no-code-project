@@ -16,8 +16,9 @@ echo "3/4 Секреты. Вставьте ключ API (ввод не отоб�
 read -rs KEY; echo
 [ -n "$KEY" ] || { echo "Ключ пустой, остановлено."; exit 1; }
 LIMIT="${CLOUD_OCR_DAILY_LIMIT:-20}"
+ADMIN_LIMIT="${CLOUD_OCR_ADMIN_LIMIT:-100}"
 ENVFILE="$(mktemp)"; chmod 600 "$ENVFILE"; trap 'rm -f "$ENVFILE"' EXIT
-printf 'ANTHROPIC_API_KEY=%s\nCLOUD_OCR_DAILY_LIMIT=%s\n' "$KEY" "$LIMIT" > "$ENVFILE"
+printf 'ANTHROPIC_API_KEY=%s\nCLOUD_OCR_DAILY_LIMIT=%s\nCLOUD_OCR_ADMIN_LIMIT=%s\n' "$KEY" "$LIMIT" "$ADMIN_LIMIT" > "$ENVFILE"
 unset KEY
 npx --yes supabase@latest secrets set --env-file "$ENVFILE"
 

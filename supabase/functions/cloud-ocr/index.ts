@@ -2,10 +2,11 @@
 // Ключ API хранится только в секретах Supabase (ANTHROPIC_API_KEY), в браузер он не попадает. Фото не сохраняется.
 // Развёртывание и настройка: docs/CLOUD_OCR.md
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { DEFAULT_MODEL, buildAnthropicRequest, parseAnthropicResponse, validateRequestBody } from './core.js';
+import { DEFAULT_MODEL, buildAnthropicRequest, dailyLimit, parseAnthropicResponse, validateRequestBody } from './core.js';
 
 const ALLOWED_ORIGINS = (Deno.env.get('CLOUD_OCR_ORIGINS') ?? 'https://pizzanobasil.github.io,http://localhost:3000').split(',');
-const DAILY_LIMIT = Number(Deno.env.get('CLOUD_OCR_DAILY_LIMIT') ?? '20');
+const DAILY_LIMIT = Number(Deno.env.get('CLOUD_OCR_DAILY_LIMIT') ?? '20');       // обычный пользователь
+const ADMIN_LIMIT = Number(Deno.env.get('CLOUD_OCR_ADMIN_LIMIT') ?? '100');     // администратор
 const MODEL = Deno.env.get('CLOUD_OCR_MODEL') ?? DEFAULT_MODEL;
 const MAX_BODY = 6_500_000;
 
@@ -37,9 +38,11 @@ Deno.serve(async (req) => {
 
   // Лимит запросов на пользователя в сутки (атомарно в БД); проверяем до обращения к платному API.
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-  const { data: allowed, error: qErr } = await admin.rpc('take_cloud_ocr_quota', { p_user: u.user.id, p_limit: DAILY_LIMIT });
+  const { data: prof } = await admin.from('profiles').select('role').eq('id', u.user.id).maybeSingle();
+  const limit = dailyLimit(prof?.role, { user: DAILY_LIMIT, admin: ADMIN_LIMIT });
+  const { data: allowed, error: qErr } = await admin.rpc('take_cloud_ocr_quota', { p_user: u.user.id, p_limit: limit });
   if (qErr) return json(500, { error: 'Сервис временно недоступен.' }, origin);
-  if (!allowed) return json(429, { error: `Дневной лимит облачного распознавания (${DAILY_LIMIT}) исчерпан. Введите состав вручную или попробуйте завтра.` }, origin);
+  if (!allowed) return json(429, { error: `Дневной лимит облачного распознавания (${limit}) исчерпан. Введите состав вручную или попробуйте завтра.` }, origin);
 
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
