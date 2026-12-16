@@ -667,6 +667,13 @@ function renderResult() {
   }
   $('resultComposition').textContent = c.composition;
 
+  // Эффекты показываем один раз на проверку: renderResult вызывается и после оценки, и после сохранения.
+  if (st.fxFor !== c.id) {
+    st.fxFor = c.id;
+    countUp($('nutritionResult'));
+    if (c.verdict === 'ok') celebrate($('resultStatus'));
+  }
+
   $('save').disabled = c.saved;
   $('save').textContent = c.saved ? 'Сохранено ✓' : 'Сохранить результат';
   $('saveMessage').hidden = !c.saved;
@@ -815,6 +822,7 @@ function renderPersonal() {
     n.append(node('small', '', label), node('strong', '', String(val)));
     m.append(n);
   }
+  countUp(m);
   $('personalEmpty').hidden = total !== 0;
   $('personalSummary').textContent = total ? 'Повторная проверка одного товара считается отдельной записью.' : '';
 
@@ -971,7 +979,66 @@ function setRulesCollapsed(collapsed, remember) {
   if (remember) prefs.set('rules', collapsed ? '1' : '0');
 }
 
+/* ───────────── Эффекты ───────────── */
+
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Числа в плитках «набегают» от нуля до значения; итоговый текст остаётся прежним.
+function countUp(root) {
+  if (reduceMotion()) return;
+  root.querySelectorAll('.metric strong').forEach((el) => {
+    const final = el.textContent;
+    const m = /^(\d+(?:[.,]\d+)?)(%?)$/.exec(final.trim());
+    if (!m) return;
+    const to = parseFloat(m[1].replace(',', '.')), dec = (m[1].split(/[.,]/)[1] || '').length, suffix = m[2], t0 = performance.now();
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / 800), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = k < 1 ? (to * e).toFixed(dec).replace('.', ',') + suffix : final;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+// Небольшой салют вокруг значка вердикта «совпадений нет».
+function celebrate(box) {
+  if (reduceMotion()) return;
+  const wrap = node('span', 'confetti');
+  const colors = ['#cdf25a', '#f0a81c', '#e4572e', '#2e9b5a', '#9fb8e8'];
+  for (let i = 0; i < 22; i++) {
+    const p = node('i');
+    const a = (Math.PI * 2 * i) / 22 + Math.random() * 0.4, d = 70 + Math.random() * 90;
+    p.style.setProperty('--x', Math.cos(a) * d + 'px');
+    p.style.setProperty('--y', Math.sin(a) * d - 20 + 'px');
+    p.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+    p.style.setProperty('--c', colors[i % colors.length]);
+    p.style.animationDelay = Math.random() * 0.12 + 's';
+    wrap.append(p);
+  }
+  box.append(wrap);
+  setTimeout(() => wrap.remove(), 1500);
+}
+
+function initFx() {
+  document.documentElement.classList.add('js');
+  // карточки плавно появляются при прокрутке
+  if (!reduceMotion() && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('rv-in'); io.unobserve(e.target); } }), { threshold: 0.06 });
+    [...document.querySelectorAll('.card')].filter((c) => !c.closest('dialog')).forEach((c, i) => { c.classList.add('rv'); c.style.setProperty('--d', (i % 3) * 70 + 'ms'); io.observe(c); });
+  }
+  // подсветка зоны загрузки, пока файл тащат над страницей
+  let depth = 0;
+  const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+  window.addEventListener('dragenter', (e) => { if (hasFiles(e)) { depth++; document.body.classList.add('dragging'); } });
+  window.addEventListener('dragleave', (e) => { if (hasFiles(e) && --depth <= 0) { depth = 0; document.body.classList.remove('dragging'); } });
+  window.addEventListener('drop', () => { depth = 0; document.body.classList.remove('dragging'); });
+  // линия «сканирования» поверх фото, пока идёт распознавание
+  const sync = () => $('previewWrap').toggleAttribute('data-busy', !$('ocrStatus').hidden && !$('ocrStatus').classList.contains('fail'));
+  new MutationObserver(sync).observe($('ocrStatus'), { attributes: true, attributeFilter: ['hidden', 'class'] });
+}
+
 function bind() {
+  initFx();
   $('authForm').onsubmit = onAuthSubmit;
   $('loginTab').onclick = () => setAuthMode(false);
   $('registerTab').onclick = () => setAuthMode(true);
