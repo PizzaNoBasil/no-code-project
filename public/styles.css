@@ -268,7 +268,6 @@ body{background:var(--bg) radial-gradient(900px 420px at 88% -80px,#dff29a55,tra
 .pagehead h1{position:relative;padding-bottom:14px}
 .pagehead h1::after{content:'';position:absolute;left:0;bottom:0;width:56px;height:5px;border-radius:5px;background:var(--lime);box-shadow:0 0 0 1.5px var(--ink) inset}
 .eyebrow{background:#e3efc9;border-radius:999px;padding:5px 12px;color:#1c4d33}
-main>section:not([hidden]){animation:rise .45s var(--ease) both}
 h1,h2,.metric strong,.lbl-kbzhu b,.status b{font-variant-numeric:tabular-nums}
 .footer{text-align:center;padding-top:8px}
 
@@ -350,3 +349,50 @@ h1,h2,.metric strong,.lbl-kbzhu b,.status b{font-variant-numeric:tabular-nums}
 .empty{border:2px dashed var(--line2);background:#fbf9f2}
 .empty h3{font:600 18px var(--display);letter-spacing:-.03em;margin-bottom:6px}
 #nutritionResult .metric strong{font-size:clamp(18px,2vw,24px);overflow-wrap:normal;word-break:keep-all}
+
+/* ═══ Иллюстрации и эффекты ═══ */
+.stickers{position:absolute;inset:0;pointer-events:none;z-index:0}
+.stk{position:absolute;width:76px;height:76px;filter:drop-shadow(4px 5px 0 #10231b22)}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-12px) rotate(calc(var(--r,0deg) * -.6))}}
+.stickers .s1{right:1%;top:-5%;width:88px;--r:12deg}
+.stickers .s2{left:49%;top:-4%;width:70px;--r:-10deg}
+.stickers .s3{right:-2%;bottom:3%;width:80px;--r:16deg}
+.stickers .s4{left:51%;bottom:-1%;width:72px;--r:-14deg}
+.stickers .s5{right:24%;bottom:-9%;width:78px;--r:8deg}
+.lbl-scan{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.lbl-scan::after{content:'';position:absolute;left:0;right:0;height:46%;top:-46%;background:linear-gradient(180deg,transparent,#cdf25a55 70%,#cdf25acc 98%,transparent)}
+@keyframes scan{0%{top:-46%}60%,100%{top:100%}}
+@media(prefers-reduced-motion:no-preference){
+  .stk{animation:floaty 6s ease-in-out infinite}
+  .stickers .s2,.authhero .a2{animation-delay:-2.2s}.stickers .s3,.authhero .a3{animation-delay:-3.6s}.stickers .s4{animation-delay:-4.4s}.stickers .s5{animation-delay:-1.1s}
+  .lbl-scan::after{animation:scan 4.8s 1.6s cubic-bezier(.5,0,.5,1) infinite}
+  .barfill{transform-origin:left;animation:barin .9s var(--ease) both}
+  .status::after{animation:pop .6s .15s var(--ease) both}
+  .js .rv{opacity:0;transform:translateY(22px);transition:opacity .6s var(--ease) var(--d,0ms),transform .6s var(--ease) var(--d,0ms)}
+  .js .rv.rv-in{opacity:1;transform:none}
+}
+@keyframes barin{from{transform:scaleX(0)}}
+@keyframes pop{0%{transform:translateY(-50%) scale(.2)}70%{transform:translateY(-50%) scale(1.2)}100%{transform:translateY(-50%) scale(1)}}
+@media(max-width:1000px){.stickers{display:none}}
+
+.authhero .stk.a1{right:14%;bottom:30%;width:84px;--r:10deg}
+.authhero .stk.a2{right:34%;bottom:10%;width:70px;--r:-12deg}
+.authhero .stk.a3{right:6%;bottom:12%;width:76px;--r:14deg}
+@media(max-width:860px){.authhero .stk{display:none}}
+
+/* перетаскивание файла и «сканирование» превью */
+.dragging .upload{border-color:var(--ink);border-style:solid;background:#e9f7b8;transform:scale(1.015)}
+.dragging .upload b::after{content:' — отпустите, чтобы загрузить'}
+.previewwrap{position:relative;border-radius:18px;overflow:hidden;margin-top:14px}
+.previewwrap:has(.preview[hidden]){display:none}
+.previewwrap .preview{margin:0}
+.previewwrap[data-busy]::after{content:'';position:absolute;left:0;right:0;height:38%;top:-38%;background:linear-gradient(180deg,transparent,#cdf25a77 80%,#cdf25af2 99%,transparent);animation:scan 1.7s linear infinite;pointer-events:none}
+.previewwrap[data-busy]::before{content:'';position:absolute;inset:8px;border:2px solid #cdf25a;border-radius:14px;pointer-events:none;z-index:1}
+
+/* конфетти на «совпадений нет» */
+.confetti{position:absolute;inset:0;pointer-events:none}
+.confetti i{position:absolute;left:44px;top:50%;width:8px;height:13px;border-radius:2px;background:var(--c);opacity:0;animation:burst 1.1s var(--ease) forwards}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--rot))}}
+
+/* пустое состояние с иллюстрацией */
+.empty::before{content:'';display:block;width:92px;height:92px;margin:0 auto 12px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M14 20h36l-4 36H18Z%22 fill=%22%23F7B6C8%22 stroke=%22%2312261D%22 stroke-width=%222.4%22 stroke-linejoin=%22round%22/%3E%3Crect x=%2211%22 y=%2213%22 width=%2242%22 height=%229%22 rx=%224%22 fill=%22%23fff%22 stroke=%22%2312261D%22 stroke-width=%222.4%22/%3E%3Ccircle cx=%2232%22 cy=%2238%22 r=%228%22 fill=%22%23fff%22 stroke=%22%2312261D%22 stroke-width=%222.2%22/%3E%3Cpath d=%22M28 38l3 3 6-7%22 fill=%22none%22 stroke=%22%231D5C41%22 stroke-width=%222.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(3px 4px 0 #10231b22)}
