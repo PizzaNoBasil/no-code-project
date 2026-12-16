@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 echo "1/4 Войдите в Supabase (откроется браузер)…"
 npx --yes supabase@latest login
 
-echo "2/4 Связываем проект $REF…"
+echo "2/4 Связываем проект ${REF}…"
 npx --yes supabase@latest link --project-ref "$REF"
 
 echo "3/4 Секреты. Вставьте ключ API (ввод не отображается) и нажмите Enter:"
